@@ -207,11 +207,20 @@ function render() {
     'aria-current': id === D.ui.tab ? 'page' : 'false',
     on: { click: () => go(id) },
   })));
+  tabs.querySelectorAll('button').forEach((b,i)=>b.prepend(glyph(TABS[i])));
   renderSide();
-  menuBtn.textContent = t('menu');
+  menuBtn.replaceChildren(glyph('menu'),t('menu'));
   tabs.querySelector('.on').scrollIntoView({inline:'nearest',block:'nearest'});
   const views = { today, notes, schedule, homework, exams, online, profile };
-  document.getElementById('main').replaceChildren(views[D.ui.tab]());
+  const main=document.getElementById('main');
+  const view=views[D.ui.tab]();
+  main.replaceChildren(view);
+  if(['homework','exams','profile','online'].includes(D.ui.tab)){
+    const title=$('header',{class:'page-title'},glyph(D.ui.tab),$('h1',{text:t(D.ui.tab)}));
+    const search=view.querySelector('.search');
+    if(search) title.append($('label',{class:'find'},glyph('search'),search));
+    main.prepend(title);
+  }
 }
 
 // Sidebar is display-only. Edit values in the Profile tab.
@@ -223,7 +232,7 @@ function renderSide() {
   const entries = [
     btn(fa() ? 'بستن' : 'Close', () => setSide(false), 'close-side'),
     btn(t('toggleLang'), () => switchLang(fa() ? 'en' : 'fa'), 'lang'),
-    $('button', { class: 'pfp', title:t('profile'), on:{click:()=>{if(sideEl.classList.contains('open'))setSide(false);go('profile');}} }, p.pfp ? $('img', { src: p.pfp, alt: t('photoAlt') }) : $('span', { text: t('profile') })),
+    $('button', { class: 'pfp', title:t('profile'), on:{click:()=>{if(sideEl.classList.contains('open'))setSide(false);go('profile');}} }, p.pfp ? $('img', { src: p.pfp, alt: t('photoAlt') }) : $('span', {},glyph('profile'),t('profile'))),
     info(t('name'), p.name),
     info(t('school'), p.school),
     info(t('grade'), p.grade ? t('gradeN', +p.grade) : ''),
@@ -989,10 +998,10 @@ function profile() {
 
   return $('section', { class: 'card profile' },
     $('div', { class: 'photo' },
-      p.pfp ? $('img', { src: p.pfp, alt: t('photoAlt') }) : $('div', { class: 'photo-empty', text: t('noPhoto') }),
+      p.pfp ? $('img', { src: p.pfp, alt: t('photoAlt') }) : $('div', { class: 'photo-empty' },glyph('profile'),t('noPhoto')),
       $('div', { class: 'photo-btns' },
         btn(t('upload'), () => file.click()),
-        btn(t('removePhoto'), () => { if (confirm(t('confirmRemove'))) { p.pfp = ''; save(); render(); } }, 'danger')),
+        p.pfp ? btn(t('removePhoto'), () => { if (confirm(t('confirmRemove'))) { p.pfp = ''; save(); render(); } }, 'danger') : null),
       file),
     $('div', { class: 'fields' },
       field(t('name'), 'name', t('yourName')),
